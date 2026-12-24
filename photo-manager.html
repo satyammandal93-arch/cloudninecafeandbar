@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cloud Nine photo manager</title>
+<style>
+:root{--bg:#0b0e17;--bg2:#121828;--line:rgba(235,230,215,.16);--text:#f1eadb;--muted:#a7a395;--gold:#f3b94d;--ok:#6cc59a;--warn:#f0a35e;--bad:#ee7b6b}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:28px 20px 90px}
+h1{font:400 clamp(1.8rem,4vw,2.6rem)/1.1 Georgia,serif;margin:0 0 .4rem}
+.lede{color:var(--muted);margin:0 0 1.5rem;max-width:70ch}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px;margin-bottom:20px}
+.step{border:1px solid var(--line);background:var(--bg2);border-radius:14px;padding:16px 18px}
+.step h2{margin:0 0 .3rem;font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-weight:600}
+.step p{margin:0 0 .8rem;color:var(--muted);font-size:.92rem}
+.st{margin-top:.7rem;font-size:.88rem;color:var(--muted)}.st.ok{color:var(--ok)}.st.bad{color:var(--bad)}
+button,.btn{font:inherit;cursor:pointer;border:1px solid var(--gold);background:var(--gold);color:#1a1205;font-weight:600;padding:.55rem 1rem;border-radius:8px}
+button.ghost,.btn.ghost{background:transparent;color:var(--text);border-color:var(--line)}
+button:disabled{opacity:.4;cursor:not-allowed}
+.bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 0;background:linear-gradient(var(--bg) 80%,transparent)}
+.bar input[type=search]{flex:1;min-width:180px;font:inherit;color:var(--text);background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:.5rem .8rem}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 16px}
+.chips button{background:var(--bg2);color:var(--text);border-color:var(--line);font-weight:500;padding:.28rem .8rem;border-radius:99px;font-size:.85rem}
+.chips button.on{background:var(--gold);color:#1a1205;border-color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px;align-items:start}
+.card{border:1px solid var(--line);background:var(--bg2);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.card.drag{border-color:var(--gold);box-shadow:0 0 0 2px rgba(243,185,77,.35)}
+.ph{position:relative;width:100%;background:linear-gradient(145deg,#26364a,#131b28 70%);display:grid;place-items:center;color:rgba(243,185,77,.45);font:2.4rem Georgia,serif;cursor:pointer;overflow:hidden;min-height:90px}
+.ph img,.ph canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ph canvas{cursor:grab;touch-action:none}.ph canvas:active{cursor:grabbing}
+.ph .hint{position:absolute;left:0;right:0;bottom:0;padding:.3rem .6rem;background:rgba(0,0,0,.55);font:.72rem system-ui;color:#fff;text-align:center;opacity:0;transition:opacity .2s}
+.ph:hover .hint{opacity:1}
+.meta{padding:12px 14px 14px;display:grid;gap:7px}
+.meta b{font-size:.98rem;font-weight:600;word-break:break-word}
+.meta small{color:var(--muted);font:.74rem ui-monospace,Menlo,monospace;word-break:break-all}
+.use{color:var(--muted);font-size:.78rem}
+.tag{display:inline-block;font-size:.72rem;padding:.1rem .6rem;border-radius:12px;border:1px solid var(--line);color:var(--muted);width:max-content;max-width:100%}
+.tag.ok{color:var(--ok);border-color:rgba(108,197,154,.4)}.tag.new{color:var(--warn);border-color:rgba(240,163,94,.5)}.tag.bad{color:var(--bad);border-color:rgba(238,123,107,.5)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.opts label{font-size:.72rem;color:var(--muted);display:grid;gap:2px}
+select,input[type=text]{font:inherit;font-size:.85rem;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:.3rem .4rem;width:100%}
+.zm{display:flex;align-items:center;gap:10px;font-size:.82rem;color:var(--muted)}.zm[hidden]{display:none}.zm input{flex:1;accent-color:var(--gold)}
+.row{display:flex;gap:8px}.row button{flex:1;padding:.38rem .6rem;font-size:.85rem}
+.add{display:flex;gap:8px;margin:0 0 18px;flex-wrap:wrap}.add input{flex:1;min-width:220px}
+.empty{padding:40px 10px;text-align:center;color:var(--muted)}
+.note{color:var(--muted);font-size:.85rem;margin-top:26px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,40px);opacity:0;background:#1f3d39;color:#f3e6c4;padding:.7rem 1.2rem;border-radius:99px;transition:.3s;z-index:20;max-width:90vw}
+#toast.on{transform:translate(-50%,0);opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Cloud Nine photo manager</h1>
+  <p class="lede">Open your Cloud Nine website folder. You will see every photo on the site (menu cards, moments, event posters, the rooftop reel poster and the rest), what is there now, and a slot for each one that is still empty. Add a photo, crop it, save. The menu-data.js lists are updated for you.</p>
+
+  <div class="steps">
+    <div class="step">
+      <h2>1 · Open your website folder</h2>
+      <p>Pick the folder that holds your site. Chrome or Edge can then save straight into it.</p>
+      <button id="bDir">Choose website folder</button>
+      <button id="bDirRO" class="ghost">Read-only (any browser)</button>
+      <input id="fDir" type="file" webkitdirectory multiple hidden>
+      <div class="st" id="stDir">No folder yet.</div>
+    </div>
+    <div class="step">
+      <h2>2 · Replace or add photos</h2>
+      <p>Click a card or drop a photo on it. Drag to move, use Zoom to crop. The shape follows the current photo unless you change it.</p>
+      <div class="st" id="stScan">Waiting for a folder.</div>
+    </div>
+    <div class="step">
+      <h2>3 · Save</h2>
+      <p>Photos are written into the folder, creating sub-folders when needed. Without folder access, download a ZIP and unzip it over your site folder.</p>
+      <button id="bSave" disabled>Save to website folder</button>
+      <button id="bZip" class="ghost" disabled>Download ZIP</button>
+      <div class="st" id="stSave">Nothing to save yet.</div>
+    </div>
+  </div>
+
+  <div class="bar"><input id="q" type="search" placeholder="Search photos…" disabled><span id="count" style="color:var(--muted);font-size:.9rem"></span></div>
+  <div class="chips" id="chips"></div>
+  <div class="add"><input id="addPath" type="text" placeholder="Add a photo slot by hand, e.g. images/hero.jpg"><button id="bAdd" class="ghost">Add slot</button></div>
+  <div class="grid" id="grid"><div class="empty" style="grid-column:1/-1">Open a website folder to see its photos.</div></div>
+  <p class="note">Tip: Chrome or Edge with "Choose website folder" saves straight into the site and updates menu-data.js. Other browsers: use Read-only, then Download ZIP and unzip it over the site folder. Nothing is uploaded: everything happens in this browser tab. Supported: JPG, PNG and WebP (the format of each file is kept). SVG, GIF and external links (https://…) are listed but not replaceable here. Photos built by code (for example <code>'menu/'+id+'.jpg'</code>) are found by looking for the ids used in your code.</p>
+</div>
+<div id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),3600);}
+const TEXT_EXT=/\.(html?|css|scss|sass|less|js|mjs|cjs|jsx|ts|tsx|vue|svelte|php|astro|njk|liquid|ejs|hbs|json)$/i;
+const IMG_EXT='jpe?g|png|webp|gif|avif|svg|ico';
+const RASTER=/^(jpe?g|png|webp)$/i;
+const SKIP_DIR=/^(node_modules|\.git|\.next|\.nuxt|dist|build|\.cache|vendor|__pycache__)$/i;
+let root=null, fileMap=null, textFiles=[], slots=[], filter='all', query='';
+const ASPECTS=[['match','Same shape as current'],['orig','Original shape'],['1.4545','16:11 (menu card)'],['1.6','16:10'],['1.7778','16:9'],['1.3333','4:3'],['1.5','3:2'],['1','Square 1:1'],['0.8','4:5 portrait'],['0.75','3:4 portrait'],['0.5625','9:16 portrait']];
+
+/* ---------------- reading the project ---------------- */
+async function walk(h,base,depth,out,all){
+  for await(const [name,e] of h.entries()){
+    if(e.kind==='directory'){ if(depth<9 && !SKIP_DIR.test(name) && !name.startsWith('.')) await walk(e,base+name+'/',depth+1,out,all); }
+    else { const p=base+name; all.add(p); if(TEXT_EXT.test(name)) out.push({path:p,get:()=>e.getFile()}); }
+  }
+}
+$('#bDir').onclick=async()=>{
+  if(!window.showDirectoryPicker){ toast('This browser cannot save into folders. Use "Read-only" and download a ZIP, or switch to Chrome/Edge.'); return; }
+  try{ root=await showDirectoryPicker({mode:'readwrite'}); }catch(e){ if(e.name!=='AbortError') toast('Could not open the folder: '+e.message); return; }
+  fileMap=null; $('#stDir').textContent='Reading '+root.name+' …'; $('#stDir').className='st';
+  const out=[],all=new Set(); await walk(root,'',0,out,all); textFiles=out; await scanProject(all,root.name);
+};
+$('#bDirRO').onclick=()=>$('#fDir').click();
+$('#fDir').onchange=async e=>{
+  const list=[...e.target.files]; if(!list.length) return; root=null; fileMap=new Map(); const out=[],all=new Set();
+  const name=(list[0].webkitRelativePath||'').split('/')[0]||'folder';
+  for(const f of list){
+    const rel=(f.webkitRelativePath||f.name).split('/').slice(1).join('/'); if(!rel) continue;
+    if(rel.split('/').some(s=>SKIP_DIR.test(s)||s.startsWith('.'))) continue;
+    fileMap.set(rel,f); all.add(rel); if(TEXT_EXT.test(rel)) out.push({path:rel,get:async()=>f});
+  }
+  textFiles=out; await scanProject(all,name);
+};
+async function getFileAt(path){
+  if(fileMap) return fileMap.get(path)||null;
+  if(!root) return null;
+  try{ let h=root; const parts=path.split('/'); for(let i=0;i<parts.length-1;i++) h=await h.getDirectoryHandle(parts[i]); return await (await h.getFileHandle(parts[parts.length-1])).getFile(); }catch(e){ return null; }
+}
+
+
+/* ---------------- Cloud Nine: menu, moments, events and reel slots ---------------- */
+const ABOUT={ 'day-1280.webp':'Hero photo for DAY mood (small version, shown on phones and as the corkboard sample). Bright rooftop in daylight.','day-2560.webp':'Hero photo for DAY mood (large version for desktop). Same view as day-1280, bright rooftop in daylight; keep the same framing.',
+'golden-1280.webp':'Hero photo for GOLDEN HOUR mood (small version). Rooftop at sunset.','golden-2560.webp':'Hero photo for GOLDEN HOUR mood (large version). Same framing as golden-1280.',
+'night-1280.webp':'Hero photo for NIGHT mood (small version). Rooftop with string lights after dark.','night-2560.webp':'Hero photo for NIGHT mood (large version). Same framing as night-1280.',
+'cup.jpg':'The coffee cup photo used in the slow-pour section (wide shot, cup near the lower middle). The steam is drawn on top, so keep the cup in the same place.',
+'cork.jpg':'Cork board texture behind the events posters. Plain cork, no objects.',
+'tour-poster.jpg':'Single still shown in the tour section if the frames cannot load (the final sunset table works well).',
+'logo-sketch.jpg':'First frame of the pencil-sketch loader (cream paper with faint guide lines). Only change this if you also change the loader video.',
+'noise.png':'Film-grain texture. Leave this one alone.' };
+let cn={text:null,path:'menu-data.js',photos:[],moments:[]};
+const jq=v=>"'"+String(v).replace(/\\/g,'\\\\').replace(/'/g,"\\'")+"'";
+async function addCloudNine(byPath,all){
+  cn={text:null,path:'menu-data.js',photos:[],moments:[]};
+  const f=await getFileAt('menu-data.js'); if(!f) return;
+  let w={}; try{ cn.text=await f.text(); new Function('window',cn.text)(w); }catch(e){ cn.text=null; return; }
+  cn.photos=(w.C9_PHOTOS||[]).slice(); cn.moments=(w.C9_MOMENTS||[]).map(m=>m.slice());
+  const add=o=>{ const ex=byPath.get(o.path); if(ex){ Object.assign(ex,{group:o.group,label:o.label,cap:o.cap,id:o.id,aspect:o.aspect,idx:o.idx}); if(!ex.usage.length) ex.usage=[]; } else byPath.set(o.path,Object.assign({external:false,ext:o.path.split('.').pop(),usage:[],dyn:true,tagRatio:null},o)); };
+  const seen=new Set(), cats=Object.fromEntries((w.C9_CATS||[]).map(c=>[c[0],c[1]]));
+  (w.C9_SPECIALS||[]).forEach(sp=>{ if(seen.has(sp.id)) return; seen.add(sp.id); add({path:'media/menu/'+sp.id+'.jpg',group:'menu',id:sp.id,label:sp.name+' (house special)',about:(/^the /i.test(sp.name)?'Photo of ':'Photo of the ')+sp.name+'. '+(sp.desc||''),aspect:'1.4545'}); });
+  (w.C9_ITEMS||[]).forEach(it=>{ if(seen.has(it[0])) return; seen.add(it[0]); add({path:'media/menu/'+it[0]+'.jpg',group:'menu',id:it[0],label:it[2]+' · '+(cats[it[1]]||it[1]),about:'Photo of the '+it[2]+' as served'+(it[5]?' ('+it[5].replace(/\.$/,'')+')':'')+'. Landscape, plate or glass filling the frame.',aspect:'1.4545'}); });
+  const mc=Math.max(cn.moments.length,12);
+  for(let i=0;i<mc;i++){ const m=cn.moments[i]; add({path:'media/moments/m'+(i+1)+'.jpg',group:'moments',idx:i,label:'Moment '+(i+1)+': "'+(m?m[1]:'moment '+(i+1))+'"',cap:m?m[1]:'moment '+(i+1),glyph:m?m[2]:'cup',about:'x',aspect:'orig'}); }
+  for(let i=1;i<=6;i++) add({path:'media/events/event-'+i+'.jpg',group:'events',label:'Event poster '+i,about:'The poster or a photo for one event on the corkboard (live music night, market, DJ night). Portrait or square looks best.',aspect:'orig'});
+  const reel=byPath.get('media/rooftop-reel.webp'); if(reel) Object.assign(reel,{group:'other',label:'Rooftop reel poster (phone frame)',about:'A vertical (9:16) still from the rooftop reel, shown in the phone frame next to the events cards until the video plays.',aspect:'0.5625'}); else add({path:'media/rooftop-reel.webp',group:'other',label:'Rooftop reel poster (phone frame)',about:'A vertical (9:16) still from the rooftop reel, shown in the phone frame next to the events cards until the video plays.',aspect:'0.5625'});
+  /* moment files already named in the data file point at their own paths */
+  cn.moments.forEach((m,i)=>{ if(m[0]&&m[0]!=='m'+(i+1)+'.jpg'){ const p='media/moments/'+m[0]; const ex=byPath.get('media/moments/m'+(i+1)+'.jpg'); if(ex&&!byPath.has(p)){ byPath.delete(ex.path); ex.path=p; ex.ext=(p.split('.').pop()||'jpg').toLowerCase(); byPath.set(p,ex); } } });
+}
+function patchData(saved){
+  cn.warn=''; if(cn.text==null){ cn.warn='menu-data.js was not found in the folder, so the site lists were not updated.'; return null; } let t=cn.text;
+  const ids=saved.filter(s=>s.group==='menu').map(s=>s.id);
+  if(ids.length){ const cur=cn.photos.slice(); ids.forEach(i=>{ if(!cur.includes(i)) cur.push(i); }); cn.photos=cur;
+    const t2=t.replace(/window\.C9_PHOTOS\s*=\s*\[[^\]]*\]\s*;/,()=>'window.C9_PHOTOS = ['+cur.map(jq).join(',')+'];'); if(t2===t&&!/C9_PHOTOS\s*=\s*\[[^\]]*\]/.test(t)) cn.warn='Could not find the window.C9_PHOTOS line in menu-data.js.'; t=t2; }
+  const ms=slots.filter(s=>s.group==='moments'&&(saved.includes(s)||s.capDirty));
+  if(ms.length){
+    const arr=cn.moments.map(m=>m.slice());
+    ms.forEach(s=>{ while(arr.length<=s.idx) arr.push(['','moment '+(arr.length+1),'cup']);
+      const e=arr[s.idx]; if(saved.includes(s)) e[0]=s.path.split('/').pop(); if(s.capDirty) e[1]=s.cap; if(!e[2]) e[2]='cup'; });
+    cn.moments=arr;
+    const t3=t.replace(/window\.C9_MOMENTS\s*=\s*\[[\s\S]*?\]\s*\]\s*;/,()=>'window.C9_MOMENTS = ['+arr.map(m=>'['+m.map(jq).join(',')+']').join(',')+'];'); if(t3===t) cn.warn='Could not find the window.C9_MOMENTS line in menu-data.js.'; t=t3;
+  }
+  return t;
+}
+
+/* ---------------- finding photo references ---------------- */
+const dirname=p=>p.includes('/')?p.slice(0,p.lastIndexOf('/')+1):'';
+function norm(p){ const o=[]; for(const s of p.split('/')){ if(!s||s==='.') continue; if(s==='..'){ if(!o.length) return null; o.pop(); } else o.push(s); } return o.join('/'); }
+const SCRIPT=/\.(m?js|cjs|jsx|ts|tsx|vue|svelte)$/i;
+function resolve(from,ref,all){
+  ref=ref.replace(/[?#].*$/,''); if(!ref||/^data:/i.test(ref)) return null;
+  if(/^(https?:)?\/\//i.test(ref)) return {external:true,path:ref};
+  if(/[{}$<>]|\+/.test(ref)) return null;
+  try{ ref=decodeURI(ref); }catch(e){}
+  if(ref.startsWith('/')){ const q=norm(ref); return q?{external:false,path:q}:null; }
+  const rel=norm(dirname(from)+ref), top=norm(ref);
+  if(SCRIPT.test(from)){ /* in the browser, paths in scripts are relative to the page, usually the site root */
+    if(top&&all&&all.has(top)) return {external:false,path:top};
+    if(rel&&all&&all.has(rel)) return {external:false,path:rel};
+    return top?{external:false,path:top}:null;
+  }
+  return rel?{external:false,path:rel}:null;
+}
+const lineOf=(t,i)=>{let n=1;for(let k=0;k<i;k++) if(t.charCodeAt(k)===10) n++;return n;};
+function tagRatio(text,i){
+  const a=text.lastIndexOf('<',i), b=text.indexOf('>',i); if(a<0||b<0||b-a>600) return null;
+  const tag=text.slice(a,b), w=tag.match(/\bwidth\s*=\s*["']?(\d+)/i), h=tag.match(/\bheight\s*=\s*["']?(\d+)/i);
+  return (w&&h&&+h[1]>0)?(+w[1]/+h[1]):null;
+}
+async function scanProject(all,name){
+  slots=[]; const byPath=new Map(); const dyn=[]; const idsByFile=new Map();
+  const refRe=new RegExp('(?:^|["\'`(=\\s,])([^"\'`()\\s,<>=]+?\\.(?:'+IMG_EXT+'))(?:[?#][^"\'`()\\s]*)?(?=["\'`)\\s,>;]|$)','gi');
+  const dynRe1=/([\w\-.\/]+\/)['"]\s*\+\s*([^+;\n]{1,80}?)\s*\+\s*['"]\.(jpe?g|png|webp)/gi;
+  const dynRe2=/([\w\-.\/]+\/)\$\{([^}]+)\}\.(jpe?g|png|webp)/gi;
+  const idRe=/\b(?:id|slug|key)\s*:\s*['"]([A-Za-z0-9][\w-]{0,60})['"]/g;
+  for(const f of textFiles){
+    let text; try{ const file=await f.get(); if(file.size>1500000) continue; text=await file.text(); }catch(e){ continue; }
+    let m; refRe.lastIndex=0;
+    while((m=refRe.exec(text))){
+      const ref=m[1]; const r=resolve(f.path,ref,all); if(!r) continue;
+      const ext=(r.path.match(/\.([a-z0-9]+)$/i)||[])[1]||''; const at=m.index+m[0].indexOf(ref);
+      let s=byPath.get(r.path); if(!s){ s={path:r.path,external:r.external,ext:ext.toLowerCase(),usage:[],dyn:false,tagRatio:null}; byPath.set(r.path,s); }
+      if(s.usage.length<6) s.usage.push({file:f.path,line:lineOf(text,at)});
+      if(!s.tagRatio){ const tr=tagRatio(text,at); if(tr) s.tagRatio=tr; }
+    }
+    for(const re of [dynRe1,dynRe2]){ re.lastIndex=0; while((m=re.exec(text))){ if(!/\b(id|slug|key|name)\b/i.test(m[2])) continue; dyn.push({file:f.path,prefix:m[1],ext:m[3].toLowerCase(),line:lineOf(text,m.index)}); } }
+    const ids=new Set(); idRe.lastIndex=0; while((m=idRe.exec(text))) ids.add(m[1]); if(ids.size) idsByFile.set(f.path,[...ids]);
+  }
+  let dynCount=0;
+  for(const d of dyn){
+    const rp=resolve(d.file,d.prefix+'x.'+d.ext,all); if(!rp||rp.external) continue; const pre=rp.path.slice(0,rp.path.lastIndexOf('/')+1).replace(/\/$/,'');
+    for(const id of (idsByFile.get(d.file)||[])){
+      const path=(pre?pre+'/':'')+id+'.'+d.ext; if(byPath.has(path)) continue;
+      byPath.set(path,{path,external:false,ext:d.ext,usage:[{file:d.file,line:d.line}],dyn:true,tagRatio:null,label:id}); dynCount++;
+    }
+  }
+  await addCloudNine(byPath,all);
+  byPath.forEach(s=>{ if(!s.group&&!s.about&&ABOUT[s.path.split('/').pop()]) s.about=ABOUT[s.path.split('/').pop()]; });
+  [...byPath.entries()].forEach(([k,v])=>{ if(!v.group&&!v.external&&!v.about&&!all.has(v.path)) byPath.delete(k); });  /* ignore half-paths and optional images that are not in the folder */
+  slots=[...byPath.values()].map(s=>Object.assign(s,{label:s.label||s.path.split('/').pop(),existing:null,exDims:null,bitmap:null,focus:{x:.5,y:.5},zoom:1,aspect:s.aspect||'match',group:s.group||'other',maxW:1600,exists:false}));
+  const GO={menu:0,moments:1,events:2,other:3}; slots.sort((a,b)=>(a.external-b.external)||((GO[a.group]||0)-(GO[b.group]||0))||(a.group==='other'?a.path.localeCompare(b.path):0));
+  const st=slots.filter(s=>!s.external).length;
+  $('#stDir').textContent='Opened '+name+': '+textFiles.length+' code files scanned.'; $('#stDir').className='st ok';
+  $('#stScan').textContent='Found '+slots.length+' photo'+(slots.length===1?'':'s')+' ('+st+' local'+(dynCount?', '+dynCount+' built by code':'')+', '+(slots.length-st)+' external).'; $('#stScan').className='st ok';
+  $('#q').disabled=false; build(); sync(); loadExisting();
+}
+async function loadExisting(){
+  for(const s of slots){
+    if(s.external||s.existing) continue;
+    const f=await getFileAt(s.path); if(!f){ s.exists=false; if(s.el) paint(s); continue; }
+    s.exists=true; s.existing=URL.createObjectURL(f);
+    try{ const b=await createImageBitmap(f); s.exDims={w:b.width,h:b.height}; b.close(); }catch(e){}
+    if(s.el) paint(s);
+  }
+  applyFilter();
+}
+
+/* ---------------- cards ---------------- */
+function ratioOf(s){
+  if(s.aspect==='orig') return s.bitmap? s.bitmap.width/s.bitmap.height : (s.exDims? s.exDims.w/s.exDims.h : 1.6);
+  if(s.aspect==='match'){ if(s.exDims) return s.exDims.w/s.exDims.h; if(s.tagRatio) return s.tagRatio; return s.bitmap? s.bitmap.width/s.bitmap.height : 1.6; }
+  return +s.aspect;
+}
+function drawCover(ctx,bmp,w,h,f,z){ const k=Math.max(w/bmp.width,h/bmp.height)*(z||1), dw=bmp.width*k, dh=bmp.height*k; ctx.drawImage(bmp,(w-dw)*f.x,(h-dh)*f.y,dw,dh); }
+function outSize(s){
+  const r=ratioOf(s), srcW=Math.min(s.bitmap.width,s.bitmap.height*r)/s.zoom, w=Math.max(16,Math.min(s.maxW,Math.round(srcW))); return [w,Math.round(w/r)];
+}
+function toBlob(s){
+  const [w,h]=outSize(s), c=document.createElement('canvas'); c.width=w; c.height=h; const x=c.getContext('2d'); x.imageSmoothingQuality='high';
+  const jpg=/^jpe?g$/.test(s.ext); if(jpg){ x.fillStyle='#fff'; x.fillRect(0,0,w,h); }
+  drawCover(x,s.bitmap,w,h,s.focus,s.zoom);
+  return new Promise(r=>c.toBlob(r,jpg?'image/jpeg':(s.ext==='png'?'image/png':'image/webp'),.86));
+}
+function chipsHtml(){
+  const f=[['all','All'],['need','No photo yet'],['has','Has a photo'],['g:menu','Menu'],['g:moments','Moments'],['g:events','Event posters'],['g:other','Other site images'],['ext','External']];
+  $('#chips').innerHTML=f.map(([k,l])=>'<button type="button" data-c="'+k+'" class="'+(k===filter?'on':'')+'">'+l+'</button>').join('');
+}
+function build(){
+  chipsHtml(); const g=$('#grid'); g.innerHTML='';
+  if(!slots.length){ g.innerHTML='<div class="empty" style="grid-column:1/-1">No photos found in the code. You can add one by hand above.</div>'; return; }
+  slots.forEach(s=>{
+    const el=document.createElement('div'); el.className='card'; s.el=el;
+    const replaceable=!s.external&&RASTER.test(s.ext);
+    el.innerHTML='<div class="ph" style="aspect-ratio:1.6"><span class="gl">'+esc(s.label.charAt(0).toUpperCase())+'</span>'+(replaceable?'<span class="hint">Click to add a photo, or drop one here</span>':'')+'</div>'
+     +'<div class="meta"><b>'+esc(s.label)+'</b><small>'+esc(s.path)+'</small>'
+     +'<div class="use">'+(s.about&&s.group!=='moments'?esc(s.about):s.group==='menu'?'Menu card photo':s.group==='moments'?'Put a photo that fits the caption: '+(({glass:'a drink, ideally at sunset',cup:'coffee, cups or plants on the roof',cake:'cheesecake or a dessert',pizza:'a pizza',tea:'friends, tea or a shared table',bottle:'the bar, bottles or city lights',shake:'a shake or a cold drink',bowl:'a morning, a bowl or breakfast'})[s.glyph]||'anything from the café')+'. You can change the caption below.':s.group==='events'?'Corkboard event poster':s.usage.length?'Used in '+s.usage.slice(0,3).map(u=>esc(u.file)+':'+u.line).join(', ')+(s.usage.length>3?' …':''):'Added by hand')+'</div>'
+     +'<span class="tag"></span>'
+     +(s.group==='moments'?'<label class="zm" style="display:grid;gap:2px">Caption under the photo<input type="text" class="cap" value="'+esc(s.cap||'')+'"></label>':'')
+     +(s.group==='events'?'<div class="use">After saving, add img:\'<b>'+esc(s.path)+'</b>\' to an event line in menu-data.js.</div>':'')
+     +(replaceable?'<div class="opts"><label>Shape<select class="asp">'+ASPECTS.map(a=>'<option value="'+a[0]+'">'+a[1]+'</option>').join('')+'</select></label>'
+       +'<label>Max width<select class="mw"><option value="800">800 px</option><option value="1200">1200 px</option><option value="1600" selected>1600 px</option><option value="2400">2400 px</option></select></label></div>'
+       +'<label class="zm" hidden>Zoom <input type="range" class="zoom" min="1" max="3" step="0.02" value="1"></label>'
+       +'<div class="row"><button type="button" class="pick">Choose photo</button><button type="button" class="ghost undo" hidden>Undo</button></div><input type="file" accept="image/*" hidden>':'')
+     +'</div>';
+    g.appendChild(el);
+    if(replaceable) wire(s,el);
+    paint(s);
+  });
+  applyFilter();
+}
+function wire(s,el){
+  const ph=el.querySelector('.ph'), inp=el.querySelector('input[type=file]'); let drag=null;
+  ph.onclick=()=>{ if(drag&&drag.moved) return; if(!s.bitmap) inp.click(); };
+  el.querySelector('.pick').onclick=()=>inp.click();
+  el.querySelector('.undo').onclick=()=>{ s.bitmap=null; s.zoom=1; paint(s); sync(); };
+  inp.onchange=()=>{ if(inp.files[0]) setPhoto(s,inp.files[0]); inp.value=''; };
+  el.querySelector('.asp').value=s.aspect; const cp=el.querySelector('.cap'); if(cp) cp.oninput=()=>{ s.cap=cp.value; s.capDirty=true; sync(); };
+  el.querySelector('.asp').onchange=e=>{ s.aspect=e.target.value; paint(s); };
+  el.querySelector('.mw').onchange=e=>{ s.maxW=+e.target.value; };
+  el.querySelector('.zoom').oninput=e=>{ s.zoom=+e.target.value; paint(s); };
+  ph.addEventListener('pointerdown',e=>{ if(!s.bitmap) return; drag={x:e.clientX,y:e.clientY,fx:s.focus.x,fy:s.focus.y,moved:false}; ph.setPointerCapture(e.pointerId); });
+  ph.addEventListener('pointermove',e=>{
+    if(!drag) return; const c=ph.querySelector('canvas'); if(!c) return; const r=ph.getBoundingClientRect(), dx=(e.clientX-drag.x)*c.width/r.width, dy=(e.clientY-drag.y)*c.height/r.height;
+    if(Math.abs(dx)+Math.abs(dy)>3) drag.moved=true;
+    const k=Math.max(c.width/s.bitmap.width,c.height/s.bitmap.height)*s.zoom, ox=c.width-s.bitmap.width*k, oy=c.height-s.bitmap.height*k;
+    if(ox<-.5) s.focus.x=Math.min(1,Math.max(0,drag.fx+dx/ox)); if(oy<-.5) s.focus.y=Math.min(1,Math.max(0,drag.fy+dy/oy)); paint(s);
+  });
+  ph.addEventListener('pointerup',()=>setTimeout(()=>drag=null,0));
+  el.addEventListener('dragover',e=>{e.preventDefault();el.classList.add('drag');});
+  el.addEventListener('dragleave',()=>el.classList.remove('drag'));
+  el.addEventListener('drop',e=>{e.preventDefault();el.classList.remove('drag'); if(e.dataTransfer.files[0]) setPhoto(s,e.dataTransfer.files[0]);});
+}
+async function setPhoto(s,file){
+  if(!file.type.startsWith('image/')){ toast('That file is not an image.'); return; }
+  try{ s.bitmap=await createImageBitmap(file); }catch(e){ toast('Could not read that photo (HEIC is not supported by browsers; export it as JPG).'); return; }
+  s.focus={x:.5,y:.5}; s.zoom=1; paint(s); sync();
+}
+function paint(s){
+  const el=s.el; if(!el) return; const ph=el.querySelector('.ph'), tag=el.querySelector('.tag'); ph.querySelectorAll('img,canvas').forEach(n=>n.remove());
+  const r=ratioOf(s); ph.style.aspectRatio=String(Math.min(Math.max(r,.5),2.4));
+  const undo=el.querySelector('.undo'), zm=el.querySelector('.zm');
+  if(s.external){ tag.textContent='External link: edit the link in your code'; tag.className='tag'; return; }
+  if(!RASTER.test(s.ext)){ tag.textContent=s.ext.toUpperCase()+' files cannot be replaced here'; tag.className='tag'; return; }
+  if(s.bitmap){
+    const c=document.createElement('canvas'); c.width=480; c.height=Math.round(480/r); drawCover(c.getContext('2d'),s.bitmap,c.width,c.height,s.focus,s.zoom); ph.appendChild(c);
+    const [w,h]=outSize(s); tag.textContent='New photo '+w+'×'+h+', not saved yet'; tag.className='tag new'; undo.hidden=false; zm.hidden=false; zm.querySelector('input').value=s.zoom;
+  }else{
+    undo.hidden=true; zm.hidden=true;
+    if(s.existing){ const im=document.createElement('img'); im.src=s.existing; im.alt=''; ph.appendChild(im); tag.textContent='Current photo'+(s.exDims?' '+s.exDims.w+'×'+s.exDims.h:''); tag.className='tag ok'; }
+    else{ const fresh=['menu','moments','events'].includes(s.group); tag.textContent=s.exists===false?(fresh?'No photo yet: the site shows "photo coming soon"':'File missing: the page shows a gap here'):'No photo yet'; tag.className='tag'+(s.exists===false&&!fresh?' bad':''); }
+  }
+}
+function applyFilter(){
+  let n=0; slots.forEach(s=>{
+    const has=!!(s.existing||s.bitmap), okF=filter==='all'||(filter==='need'&&!has&&!s.external)||(filter==='has'&&has)||(filter==='ext'&&s.external)||(filter.slice(0,2)==='g:'&&!s.external&&s.group===filter.slice(2));
+    const okQ=!query||(s.path+' '+s.label).toLowerCase().includes(query); if(s.el) s.el.hidden=!(okF&&okQ); if(okF&&okQ) n++;
+  });
+  $('#count').textContent=slots.length? n+' of '+slots.length+' shown' : '';
+}
+$('#chips').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; filter=b.dataset.c; chipsHtml(); applyFilter(); };
+$('#q').oninput=e=>{ query=e.target.value.trim().toLowerCase(); applyFilter(); };
+$('#bAdd').onclick=()=>{
+  let p=$('#addPath').value.trim().replace(/^\/+/,'').replace(/\\/g,'/'); if(!/\.(jpe?g|png|webp)$/i.test(p)){ toast('Enter a path ending in .jpg, .png or .webp'); return; }
+  p=norm(p); if(!p||slots.some(s=>s.path===p)){ toast('That slot already exists.'); return; }
+  slots.unshift({path:p,external:false,ext:p.split('.').pop().toLowerCase(),usage:[],dyn:false,tagRatio:null,label:p.split('/').pop(),existing:null,exDims:null,bitmap:null,focus:{x:.5,y:.5},zoom:1,aspect:'match',maxW:1600,exists:false});
+  $('#addPath').value=''; build(); loadExisting(); sync();
+};
+
+/* ---------------- saving ---------------- */
+function sync(){
+  const n=slots.filter(s=>s.bitmap||s.capDirty).length; $('#bSave').disabled=!n; $('#bZip').disabled=!n;
+  $('#stSave').textContent=n? n+' change'+(n>1?'s':'')+' ready. '+(root?'They will be saved into "'+root.name+'".':'Click Save and choose your website folder (the one that holds index.html).') : 'Nothing to save yet.';
+  applyFilter();
+}
+async function chooseSaveFolder(){
+  if(!window.showDirectoryPicker){ toast('This browser cannot save into folders. Use "Download ZIP" and unzip it over your website folder.'); return false; }
+  try{ root=await showDirectoryPicker({mode:'readwrite'}); }catch(e){ if(e.name!=='AbortError') toast('Could not open the folder: '+e.message); return false; }
+  fileMap=null; $('#stDir').textContent='Saving into "'+root.name+'".'; $('#stDir').className='st ok'; return true;
+}
+$('#bSave').onclick=async()=>{
+  if(!root && !(await chooseSaveFolder())) return;
+  const todo=slots.filter(s=>s.bitmap); let done=0; const nt=patchData(todo);
+  try{
+    for(const s of todo){
+      const blob=await toBlob(s); let h=root; const parts=s.path.split('/');
+      for(let i=0;i<parts.length-1;i++) h=await h.getDirectoryHandle(parts[i],{create:true});
+      const fh=await h.getFileHandle(parts[parts.length-1],{create:true}), w=await fh.createWritable(); await w.write(blob); await w.close();
+      if(s.existing) URL.revokeObjectURL(s.existing); s.existing=URL.createObjectURL(blob); s.exists=true;
+      const b=await createImageBitmap(blob); s.exDims={w:b.width,h:b.height}; b.close(); s.bitmap=null; s.zoom=1; paint(s); done++; $('#stSave').textContent='Saving… '+done+' / '+todo.length;
+    }
+    if(nt!=null&&nt!==cn.text){ const fh=await root.getFileHandle(cn.path,{create:true}), w=await fh.createWritable(); await w.write(nt); await w.close(); cn.text=nt; slots.forEach(s=>s.capDirty=false); }
+    toast('Saved '+done+' photo'+(done>1?'s':'')+(nt!=null?' and updated menu-data.js':'')+'. Refresh your site with Ctrl+F5.'+(cn.warn?' WARNING: '+cn.warn:''));
+  }catch(e){ toast('Save failed: '+e.message); }
+  sync();
+};
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+const crc32=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0;};
+function makeZip(files){
+  const enc=new TextEncoder(),chunks=[],cen=[];let off=0;const u16=v=>[v&255,(v>>8)&255],u32=v=>[v&255,(v>>8)&255,(v>>16)&255,(v>>>24)&255];
+  for(const f of files){const name=enc.encode(f.name),crc=crc32(f.data),sz=f.data.length;
+    const lh=new Uint8Array([0x50,0x4b,3,4,20,0,0,8,0,0,0,0,0x21,0,...u32(crc),...u32(sz),...u32(sz),...u16(name.length),0,0]);
+    chunks.push(lh,name,f.data);cen.push(new Uint8Array([0x50,0x4b,1,2,20,0,20,0,0,8,0,0,0,0,0x21,0,...u32(crc),...u32(sz),...u32(sz),...u16(name.length),0,0,0,0,0,0,0,0,0,0,0,0,...u32(off)]),name);off+=lh.length+name.length+sz;}
+  let cl=0;cen.forEach(c=>cl+=c.length);
+  return new Blob([...chunks,...cen,new Uint8Array([0x50,0x4b,5,6,0,0,0,0,...u16(files.length),...u16(files.length),...u32(cl),...u32(off),0,0])],{type:'application/zip'});
+}
+$('#bZip').onclick=async()=>{
+  const files=[]; for(const s of slots.filter(x=>x.bitmap)) files.push({name:s.path,data:new Uint8Array(await (await toBlob(s)).arrayBuffer())});
+  const nt=patchData(slots.filter(x=>x.bitmap)); if(nt!=null&&nt!==cn.text) files.push({name:cn.path,data:new TextEncoder().encode(nt)});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(makeZip(files)); a.download='site-photos.zip'; a.click();
+  toast('ZIP downloaded. Unzip it over your website folder (say yes to replace menu-data.js).'+(cn.warn?' WARNING: '+cn.warn:''));
+};
+addEventListener('beforeunload',e=>{ if(slots.some(s=>s.bitmap)){ e.preventDefault(); e.returnValue=''; } });
+</script>
+</body>
+</html>
