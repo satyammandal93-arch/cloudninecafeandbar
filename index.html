@@ -217,7 +217,8 @@ body.in-hero .wm,body.in-hero h1,body.in-hero .hero-sub,body.in-hero .hero-cta{o
 .thint.gone{opacity:0}
 .twait{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);font-size:.76rem;letter-spacing:.16em;text-transform:uppercase;background:color-mix(in srgb,var(--navy) 60%,transparent);padding:.7em 1.2em;border-radius:99px;pointer-events:none}
 .twait[hidden]{display:none}
-.tprog{position:absolute;z-index:4;left:0;right:0;bottom:0;height:3px;background:rgba(255,244,230,.16)}
+.tprog{position:absolute;z-index:4;left:0;right:0;bottom:0;height:3px;background:rgba(255,244,230,.16);transition:opacity .4s}
+.tstage.wr .tprog{opacity:0}
 .tprog i{display:block;height:100%;width:0;background:var(--orange)}
 
 .tfloat{position:absolute;inset:0;z-index:3;pointer-events:none}
@@ -257,7 +258,6 @@ a.tfn.on{pointer-events:auto}
 #menuStage{position:relative;margin-top:calc(-1 * var(--tvh,100svh));z-index:3}
 html.tb #menuStage{margin-top:-30px}
 #menu{position:sticky;top:var(--menu-stick-top,0px);background:linear-gradient(180deg,var(--navy),var(--navy-2));border-radius:30px 30px 0 0;z-index:3;box-shadow:0 -30px 60px rgba(0,0,0,.5)}
-#evWipeSpacer{position:relative;height:95svh;pointer-events:none;z-index:1}
 .menu-head{text-align:center;display:grid;justify-items:center;margin-bottom:30px}
 .menu-head .lede{margin-inline:auto}
 .pill{display:inline-block;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--sky);border:1px solid rgba(95,168,232,.4);background:rgba(95,168,232,.08);padding:.45rem 1.1rem;border-radius:99px;margin-bottom:1.1rem}
@@ -400,15 +400,9 @@ html.tb #menuStage{margin-top:-30px}
 
 /* ---------- events ---------- */
 /* after the menu: one constant warm palette, independent of the mood themes, so the menu (navy) and what follows read as different rooms */
-#events,#evWipe,#visit,footer{--navy:#251b15;--navy-2:#2e221a;--navy-3:#150f0b}
-#events{position:relative;z-index:5;margin-top:-95svh;padding-top:clamp(44px,5vw,68px);border-top:1px solid rgba(255,244,230,.08)}
-#events,#evWipe{background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22400%22 viewBox=%220 0 400 400%22 fill=%22none%22 stroke=%22rgba%28255%2C236%2C210%2C0.06%29%22 stroke-width=%221.5%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cg transform=%22translate%2834 58%29 rotate%28-8%29%22%3E%3Cpath d=%22M0 8h28v14a12 12 0 0 1-12 12h-4A12 12 0 0 1 0 22z%22/%3E%3Cpath d=%22M28 12h4a6 6 0 0 1 0 12h-4%22/%3E%3Cpath d=%22M8 2q-3-5 0-9M17 2q-3-5 0-9%22/%3E%3C/g%3E%3Cg transform=%22translate%28162 26%29 rotate%280%29%22%3E%3Cpath d=%22M8 32a10 10 0 0 1 2-19 14 14 0 0 1 27 3 8 8 0 0 1-1 16z%22/%3E%3C/g%3E%3Cg transform=%22translate%28312 70%29 rotate%2812%29%22%3E%3Ccircle cx=%220%22 cy=%220%22 r=%2216%22/%3E%3Ccircle cx=%220%22 cy=%220%22 r=%2211%22/%3E%3Cpath d=%22M0-11V11M-9.5-5.5l19 11M-9.5 5.5l19-11%22/%3E%3C/g%3E%3Cg transform=%22translate%28340 188%29 rotate%2816%29%22%3E%3Cpath d=%22M2 4Q22-4 40 6L20 46z%22/%3E%3Ccircle cx=%2218%22 cy=%2215%22 r=%223%22/%3E%3Ccircle cx=%2226%22 cy=%2225%22 r=%223%22/%3E%3Ccircle cx=%2219%22 cy=%2231%22 r=%222%22/%3E%3C/g%3E%3Cg transform=%22translate%2844 176%29 rotate%28-10%29%22%3E%3Cpath d=%22M10 28V4l16-4v24%22/%3E%3Ccircle cx=%226%22 cy=%2228%22 r=%225%22/%3E%3Ccircle cx=%2222%22 cy=%2224%22 r=%225%22/%3E%3C/g%3E%3Cg transform=%22translate%28190 150%29 rotate%280%29%22%3E%3Ccircle cx=%220%22 cy=%220%22 r=%2216%22/%3E%3Cpath d=%22M-8 4q8 8 16 0%22/%3E%3Ccircle cx=%22-5%22 cy=%22-4%22 r=%22.9%22/%3E%3Ccircle cx=%225%22 cy=%22-4%22 r=%22.9%22/%3E%3Cpath d=%22M15 6q3 16-14 24%22/%3E%3C/g%3E%3Cg transform=%22translate%2870 296%29 rotate%286%29%22%3E%3Cpath d=%22M0 0h28l-4 38H4z%22/%3E%3Cpath d=%22M16 -12L22 6%22/%3E%3Ccircle cx=%2214%22 cy=%2222%22 r=%223%22/%3E%3C/g%3E%3Cg transform=%22translate%28232 262%29 rotate%280%29%22%3E%3Cpath d=%22M0-13Q0 0 13 0Q0 0 0 13Q0 0-13 0Q0 0 0-13z%22/%3E%3C/g%3E%3Cg transform=%22translate%28300 330%29 rotate%280%29%22%3E%3Ccircle cx=%220%22 cy=%220%22 r=%228%22/%3E%3Cpath d=%22M0-13v-5M0 13v5M-13 0h-5M13 0h5M-9.2-9.2l-3.5-3.5M9.2 9.2l3.5 3.5M-9.2 9.2l-3.5 3.5M9.2-9.2l3.5-3.5%22/%3E%3C/g%3E%3Cg transform=%22translate%28150 350%29 rotate%2828%29%22%3E%3Cellipse cx=%220%22 cy=%220%22 rx=%2211%22 ry=%2216%22/%3E%3Cpath d=%22M-3-14Q6 0-3 14%22/%3E%3C/g%3E%3Cg transform=%22translate%28386 40%29 rotate%280%29%22%3E%3Cpath d=%22M0-11l3.2 7 7.6.9-5.7 5.1 1.6 7.5L0 5.6l-6.7 3.9 1.6-7.5-5.7-5.1 7.6-.9z%22/%3E%3C/g%3E%3Cg transform=%22translate%28112 110%29 rotate%280%29%22%3E%3Cpath d=%22M0-13Q0 0 13 0Q0 0 0 13Q0 0-13 0Q0 0 0-13z%22/%3E%3C/g%3E%3Cg transform=%22translate%28260 60%29 rotate%2812%29%22%3E%3Cpath d=%22M0-11l3.2 7 7.6.9-5.7 5.1 1.6 7.5L0 5.6l-6.7 3.9 1.6-7.5-5.7-5.1 7.6-.9z%22/%3E%3C/g%3E%3Cg transform=%22translate%28372 300%29 rotate%280%29%22%3E%3Cpath d=%22M0-13Q0 0 13 0Q0 0 0 13Q0 0-13 0Q0 0 0-13z%22/%3E%3C/g%3E%3C/svg%3E") 0 0/400px 400px,var(--navy-2)}
-/* radial corner-grow wipe between #menu and #events */
-#evWipe,#evWipeRing{position:fixed;pointer-events:none;visibility:hidden}
-#evWipe{inset:0;z-index:4;will-change:clip-path;clip-path:circle(0px at 100% 100%)}
-#evWipeRing{right:0;bottom:0;z-index:6;width:0;height:0;border-radius:50%;transform:translate(50%,50%);border:2px solid color-mix(in srgb,var(--orange) 58%,transparent);box-shadow:0 0 28px color-mix(in srgb,var(--orange) 24%,transparent),inset 0 0 24px color-mix(in srgb,var(--orange) 14%,transparent);will-change:width,height,opacity}
-#events.wiping{border-top-color:transparent;will-change:clip-path}
-@media(prefers-reduced-motion:reduce){#evWipeSpacer,#evWipe,#evWipeRing{display:none!important}#menu{position:relative;top:auto}#events{margin-top:0}}
+#events,#visit,footer{--navy:#251b15;--navy-2:#2e221a;--navy-3:#150f0b}
+#events{position:relative;z-index:5;border-radius:30px 30px 0 0;padding-top:clamp(44px,5vw,68px);border-top:1px solid color-mix(in srgb,var(--orange) 30%,transparent);box-shadow:0 -24px 60px rgba(0,0,0,.5);background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22400%22 viewBox=%220 0 400 400%22 fill=%22none%22 stroke=%22rgba%28255%2C236%2C210%2C0.06%29%22 stroke-width=%221.5%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cg transform=%22translate%2834 58%29 rotate%28-8%29%22%3E%3Cpath d=%22M0 8h28v14a12 12 0 0 1-12 12h-4A12 12 0 0 1 0 22z%22/%3E%3Cpath d=%22M28 12h4a6 6 0 0 1 0 12h-4%22/%3E%3Cpath d=%22M8 2q-3-5 0-9M17 2q-3-5 0-9%22/%3E%3C/g%3E%3Cg transform=%22translate%28162 26%29 rotate%280%29%22%3E%3Cpath d=%22M8 32a10 10 0 0 1 2-19 14 14 0 0 1 27 3 8 8 0 0 1-1 16z%22/%3E%3C/g%3E%3Cg transform=%22translate%28312 70%29 rotate%2812%29%22%3E%3Ccircle cx=%220%22 cy=%220%22 r=%2216%22/%3E%3Ccircle cx=%220%22 cy=%220%22 r=%2211%22/%3E%3Cpath d=%22M0-11V11M-9.5-5.5l19 11M-9.5 5.5l19-11%22/%3E%3C/g%3E%3Cg transform=%22translate%28340 188%29 rotate%2816%29%22%3E%3Cpath d=%22M2 4Q22-4 40 6L20 46z%22/%3E%3Ccircle cx=%2218%22 cy=%2215%22 r=%223%22/%3E%3Ccircle cx=%2226%22 cy=%2225%22 r=%223%22/%3E%3Ccircle cx=%2219%22 cy=%2231%22 r=%222%22/%3E%3C/g%3E%3Cg transform=%22translate%2844 176%29 rotate%28-10%29%22%3E%3Cpath d=%22M10 28V4l16-4v24%22/%3E%3Ccircle cx=%226%22 cy=%2228%22 r=%225%22/%3E%3Ccircle cx=%2222%22 cy=%2224%22 r=%225%22/%3E%3C/g%3E%3Cg transform=%22translate%28190 150%29 rotate%280%29%22%3E%3Ccircle cx=%220%22 cy=%220%22 r=%2216%22/%3E%3Cpath d=%22M-8 4q8 8 16 0%22/%3E%3Ccircle cx=%22-5%22 cy=%22-4%22 r=%22.9%22/%3E%3Ccircle cx=%225%22 cy=%22-4%22 r=%22.9%22/%3E%3Cpath d=%22M15 6q3 16-14 24%22/%3E%3C/g%3E%3Cg transform=%22translate%2870 296%29 rotate%286%29%22%3E%3Cpath d=%22M0 0h28l-4 38H4z%22/%3E%3Cpath d=%22M16 -12L22 6%22/%3E%3Ccircle cx=%2214%22 cy=%2222%22 r=%223%22/%3E%3C/g%3E%3Cg transform=%22translate%28232 262%29 rotate%280%29%22%3E%3Cpath d=%22M0-13Q0 0 13 0Q0 0 0 13Q0 0-13 0Q0 0 0-13z%22/%3E%3C/g%3E%3Cg transform=%22translate%28300 330%29 rotate%280%29%22%3E%3Ccircle cx=%220%22 cy=%220%22 r=%228%22/%3E%3Cpath d=%22M0-13v-5M0 13v5M-13 0h-5M13 0h5M-9.2-9.2l-3.5-3.5M9.2 9.2l3.5 3.5M-9.2 9.2l-3.5 3.5M9.2-9.2l3.5-3.5%22/%3E%3C/g%3E%3Cg transform=%22translate%28150 350%29 rotate%2828%29%22%3E%3Cellipse cx=%220%22 cy=%220%22 rx=%2211%22 ry=%2216%22/%3E%3Cpath d=%22M-3-14Q6 0-3 14%22/%3E%3C/g%3E%3Cg transform=%22translate%28386 40%29 rotate%280%29%22%3E%3Cpath d=%22M0-11l3.2 7 7.6.9-5.7 5.1 1.6 7.5L0 5.6l-6.7 3.9 1.6-7.5-5.7-5.1 7.6-.9z%22/%3E%3C/g%3E%3Cg transform=%22translate%28112 110%29 rotate%280%29%22%3E%3Cpath d=%22M0-13Q0 0 13 0Q0 0 0 13Q0 0-13 0Q0 0 0-13z%22/%3E%3C/g%3E%3Cg transform=%22translate%28260 60%29 rotate%2812%29%22%3E%3Cpath d=%22M0-11l3.2 7 7.6.9-5.7 5.1 1.6 7.5L0 5.6l-6.7 3.9 1.6-7.5-5.7-5.1 7.6-.9z%22/%3E%3C/g%3E%3Cg transform=%22translate%28372 300%29 rotate%280%29%22%3E%3Cpath d=%22M0-13Q0 0 13 0Q0 0 0 13Q0 0-13 0Q0 0 0-13z%22/%3E%3C/g%3E%3C/svg%3E") 0 0/400px 400px,var(--navy-2)}
+@media(prefers-reduced-motion:reduce){#menu{position:relative;top:auto}}
 /* ---- corkboard (events) ---- */
 .cork-wrap{margin-top:clamp(40px,7vw,80px)}
 .cork-wrap .bt{font-size:clamp(2rem,4.4vw,3.2rem);margin:0 0 .3rem}
@@ -826,14 +820,11 @@ h2.big em,.fcard h3 em{font-size:1.8em!important}
 
   </div>
 </section>
-<div id="evWipeSpacer" aria-hidden="true"></div>
 </div>
 <div class="tray" id="tray" role="status" aria-live="polite"><span><b id="trayN">0</b> on your table list</span><button type="button" id="trayGo">Add to my booking</button><button type="button" class="x" id="trayX" aria-label="Clear my list">Clear</button></div>
 <button type="button" class="bgm-hint" id="bgmHint" aria-label="Tap to play background music"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>Tap for music</span></button>
 
 <!-- ============ 5. events / services ============ -->
-<div id="evWipe" aria-hidden="true"></div>
-<div id="evWipeRing" aria-hidden="true"></div>
 <section id="events" class="sec" aria-label="Events and services">
   <div class="wrap ev-grid">
     <div>

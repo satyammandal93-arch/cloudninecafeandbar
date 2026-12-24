@@ -765,65 +765,20 @@ function initMisc(){
   $$('[data-go]').forEach(a=>a.addEventListener('click',e=>{ const id=a.getAttribute('href').slice(1), el=document.getElementById(id); if(el){ e.preventDefault(); el.scrollIntoView({behavior:REDUCE?'auto':'smooth'}); } }));
 }
 
-/* ---------- sticky scroll-driven corner-grow transition: #menu -> #events ---------- */
+/* ---------- sticky bottom-pin for #menu so #events slides cleanly over it ---------- */
 function initEventsWipe(){
   if(REDUCE) return;
-  const menu=$('#menu'), spacer=$('#evWipeSpacer'), ev=$('#events'), wipe=$('#evWipe'), ring=$('#evWipeRing');
-  if(!menu||!spacer||!ev||!wipe||!ring) return;
-  let raf=0, active=false;
+  const menu=$('#menu'); if(!menu) return;
   const viewH=()=>Math.round((window.visualViewport&&window.visualViewport.height)||innerHeight);
   const syncSticky=()=>{
     const vh=viewH();
-    const top=Math.min(0,vh-menu.offsetHeight);
-    menu.style.setProperty('--menu-stick-top',top+'px');
+    menu.style.setProperty('--menu-stick-top',Math.min(0,vh-menu.offsetHeight)+'px');
   };
-  const update=()=>{
-    raf=0;
-    const vh=innerHeight, vw=innerWidth;
-    const sr=spacer.getBoundingClientRect();
-    const er=ev.getBoundingClientRect();
-    if(sr.top>=vh||er.top<=0){
-      if(active){
-        active=false;
-        wipe.style.visibility='hidden';
-        ring.style.visibility='hidden';
-        ev.classList.remove('wiping');
-        ev.style.clipPath='';
-      }
-      return;
-    }
-    const p=clamp((vh-sr.top)/Math.max(1,sr.height));
-    const e=p*p*(3-2*p);
-    const maxR=Math.hypot(vw,vh)*1.04;
-    const r=e*maxR;
-    const d=(r*2).toFixed(1)+'px';
-    if(!active){
-      active=true;
-      wipe.style.visibility='visible';
-      ring.style.visibility='visible';
-      ev.classList.add('wiping');
-    }
-    wipe.style.clipPath='circle('+r.toFixed(1)+'px at 100% 100%)';
-    wipe.style.backgroundPosition='0px '+(er.top%400)+'px';
-    ring.style.width=d;
-    ring.style.height=d;
-    ring.style.opacity=String(clamp(1-(p-0.84)/0.16));
-    if(p<1){
-      const ox=vw-er.left, oy=vh-er.top;
-      ev.style.clipPath='circle('+r.toFixed(1)+'px at '+ox.toFixed(1)+'px '+oy.toFixed(1)+'px)';
-    } else if(ev.style.clipPath){
-      ev.style.clipPath='';
-    }
-  };
-  const schedule=()=>{ if(!raf) raf=requestAnimationFrame(update); };
-  const onResize=()=>{ syncSticky(); schedule(); };
-  addEventListener('scroll',schedule,{passive:true});
-  addEventListener('resize',onResize,{passive:true});
-  addEventListener('orientationchange',onResize,{passive:true});
-  if(window.visualViewport) window.visualViewport.addEventListener('resize',onResize,{passive:true});
-  if(window.ResizeObserver) new ResizeObserver(onResize).observe(menu);
+  addEventListener('resize',syncSticky,{passive:true});
+  addEventListener('orientationchange',syncSticky,{passive:true});
+  if(window.visualViewport) window.visualViewport.addEventListener('resize',syncSticky,{passive:true});
+  if(window.ResizeObserver) new ResizeObserver(syncSticky).observe(menu);
   syncSticky();
-  update();
 }
 
 /* ---------- start ---------- */
